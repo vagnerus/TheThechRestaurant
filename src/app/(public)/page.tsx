@@ -6,13 +6,16 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { useCollection, useFirestore, useMemoFirebase } from "@/firebase";
-import { collection, query } from "firebase/firestore";
+import { collection, query, limit } from "firebase/firestore";
 import type { Restaurant } from "@/types";
 import { Skeleton } from "@/components/ui/skeleton";
 
 function FeaturedRestaurants() {
     const firestore = useFirestore();
-    const restaurantsQuery = useMemoFirebase(() => query(collection(firestore, "restaurants")), [firestore]);
+    const restaurantsQuery = useMemoFirebase(
+        () => query(collection(firestore, "restaurants"), limit(6)), 
+        [firestore]
+    );
     const { data: restaurants, isLoading } = useCollection<Restaurant>(restaurantsQuery);
 
     if (isLoading) {
@@ -31,11 +34,20 @@ function FeaturedRestaurants() {
             </div>
         )
     }
+    
+    if (!restaurants || restaurants.length === 0) {
+        return (
+            <div className="text-center py-12 text-muted-foreground">
+                <p>Nenhum restaurante disponível no momento.</p>
+            </div>
+        )
+    }
+
 
     return (
         <div className="mx-auto grid max-w-5xl gap-6 py-12 sm:grid-cols-2 lg:grid-cols-3 lg:max-w-none">
           {restaurants?.map(restaurant => {
-            const restaurantImage = PlaceHolderImages.find(p => p.imageHint.includes(restaurant.cuisine.toLowerCase()));
+            const restaurantImage = PlaceHolderImages.find(p => p.imageHint.includes(restaurant.name.toLowerCase()));
             const rating = (Math.random() * (5 - 4) + 4).toFixed(1);
 
             return (
@@ -55,7 +67,7 @@ function FeaturedRestaurants() {
                 </CardHeader>
                 <CardContent className="p-4">
                   <CardTitle className="text-xl font-bold">{restaurant.name}</CardTitle>
-                  <p className="text-sm text-muted-foreground">{restaurant.cuisine}</p>
+                  <p className="text-sm text-muted-foreground">{restaurant.description}</p>
                   <div className="mt-2 flex items-center gap-2">
                     <span className="font-semibold text-primary">{rating} ★</span>
                     <span className="text-xs text-muted-foreground">(+500 avaliações)</span>

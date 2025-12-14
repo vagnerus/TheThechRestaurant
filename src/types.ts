@@ -7,7 +7,7 @@ export type Restaurant = {
     phone: string;
     businessHours: string;
     imageUrl?: string;
-    cuisine: string; // Added from mock, should be in schema
+    cuisine?: string; 
 }
 
 export type MenuCategory = {

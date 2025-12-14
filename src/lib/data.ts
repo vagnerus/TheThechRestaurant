@@ -4,50 +4,9 @@ import { PlaceHolderImages } from './placeholder-images';
 const getImage = (id: string): ImagePlaceholder | undefined => PlaceHolderImages.find(img => img.id === id);
 
 // This data is now for demonstration purposes and will be replaced by Firestore data.
-export const restaurants = [
-  {
-    id: '1',
-    slug: 'burger-palace',
-    name: 'Burger Palace',
-    cuisine: 'American',
-    rating: 4.5,
-    image: getImage('restaurant-1'),
-  },
-  {
-    id: '2',
-    slug: 'pizzaria-delight',
-    name: 'Pizzaria Delight',
-    cuisine: 'Italian',
-    rating: 4.8,
-    image: getImage('restaurant-2'),
-  },
-  {
-    id: '3',
-    slug: 'sushi-zen',
-    name: 'Sushi Zen',
-    cuisine: 'Japanese',
-    rating: 4.6,
-    image: getImage('restaurant-3'),
-  },
-];
-
-export const menuCategories = [
-    { id: 'appetizers', name: 'Entradas' },
-    { id: 'main-courses', name: 'Pratos Principais' },
-    { id: 'desserts', name: 'Sobremesas' },
-    { id: 'drinks', name: 'Bebidas' },
-];
-
-export const menuItems = [
-    { id: '1', name: 'Gourmet Burger', description: 'Juicy beef patty with cheese, lettuce, and special sauce.', price: 25.99, category: 'main-courses', image: getImage('menu-burger') },
-    { id: '2', name: 'Pepperoni Pizza', description: 'Classic pizza with rich tomato sauce and pepperoni.', price: 45.50, category: 'main-courses', image: getImage('menu-pizza') },
-    { id: '3', name: 'Sushi Combo', description: 'A selection of 12 fresh sushi pieces.', price: 52.00, category: 'main-courses', image: getImage('menu-sushi') },
-    { id: '4', name: 'Caesar Salad', description: 'Crisp romaine lettuce with Caesar dressing and croutons.', price: 19.50, category: 'appetizers', image: getImage('menu-salad') },
-    { id: '5', name: 'Iced Lemonade', description: 'Freshly squeezed lemonade, served chilled.', price: 8.00, category: 'drinks', image: getImage('menu-drink') },
-    { id: '6', name: 'Chocolate Cake', description: 'Rich and moist chocolate cake.', price: 15.00, category: 'desserts', image: getImage('menu-dessert') },
-    { id: '7', name: 'Onion Rings', description: 'Crispy fried onion rings.', price: 12.00, category: 'appetizers', image: getImage('menu-onions')},
-    { id: '8', name: 'Coca-cola', description: '350ml can', price: 5.00, category: 'drinks', image: getImage('menu-coke') },
-];
+export const restaurants: any[] = [];
+export const menuCategories: any[] = [];
+export const menuItems: any[] = [];
 
 
 export const dashboardStats = {
