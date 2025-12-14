@@ -1,0 +1,113 @@
+import type { ImagePlaceholder } from './placeholder-images';
+import { PlaceHolderImages } from './placeholder-images';
+
+const getImage = (id: string): ImagePlaceholder | undefined => PlaceHolderImages.find(img => img.id === id);
+
+export const restaurants = [
+  {
+    id: '1',
+    slug: 'burger-palace',
+    name: 'Burger Palace',
+    cuisine: 'American',
+    rating: 4.5,
+    image: getImage('restaurant-1'),
+  },
+  {
+    id: '2',
+    slug: 'pizzaria-delight',
+    name: 'Pizzaria Delight',
+    cuisine: 'Italian',
+    rating: 4.8,
+    image: getImage('restaurant-2'),
+  },
+  {
+    id: '3',
+    slug: 'sushi-zen',
+    name: 'Sushi Zen',
+    cuisine: 'Japanese',
+    rating: 4.6,
+    image: getImage('restaurant-3'),
+  },
+];
+
+export const menuCategories = [
+    { id: 'appetizers', name: 'Entradas' },
+    { id: 'main-courses', name: 'Pratos Principais' },
+    { id: 'desserts', name: 'Sobremesas' },
+    { id: 'drinks', name: 'Bebidas' },
+];
+
+export const menuItems = [
+    { id: '1', name: 'Gourmet Burger', description: 'Juicy beef patty with cheese, lettuce, and special sauce.', price: 15.99, category: 'main-courses', image: getImage('menu-burger') },
+    { id: '2', name: 'Pepperoni Pizza', description: 'Classic pizza with rich tomato sauce and pepperoni.', price: 25.50, category: 'main-courses', image: getImage('menu-pizza') },
+    { id: '3', name: 'Sushi Combo', description: 'A selection of 12 fresh sushi pieces.', price: 22.00, category: 'main-courses', image: getImage('menu-sushi') },
+    { id: '4', name: 'Caesar Salad', description: 'Crisp romaine lettuce with Caesar dressing and croutons.', price: 9.50, category: 'appetizers', image: getImage('menu-salad') },
+    { id: '5', name: 'Iced Lemonade', description: 'Freshly squeezed lemonade, served chilled.', price: 4.00, category: 'drinks', image: getImage('menu-drink') },
+];
+
+
+export const dashboardStats = {
+  totalRevenue: 45231.89,
+  subscriptions: 2350,
+  sales: 12234,
+  activeNow: 573,
+};
+
+export const salesData = [
+    { name: 'Jan', total: Math.floor(Math.random() * 5000) + 1000 },
+    { name: 'Feb', total: Math.floor(Math.random() * 5000) + 1000 },
+    { name: 'Mar', total: Math.floor(Math.random() * 5000) + 1000 },
+    { name: 'Apr', total: Math.floor(Math.random() * 5000) + 1000 },
+    { name: 'May', total: Math.floor(Math.random() * 5000) + 1000 },
+    { name: 'Jun', total: Math.floor(Math.random() * 5000) + 1000 },
+    { name: 'Jul', total: Math.floor(Math.random() * 5000) + 1000 },
+    { name: 'Aug', total: Math.floor(Math.random() * 5000) + 1000 },
+    { name: 'Sep', total: Math.floor(Math.random() * 5000) + 1000 },
+    { name: 'Oct', total: Math.floor(Math.random() * 5000) + 1000 },
+    { name: 'Nov', total: Math.floor(Math.random() * 5000) + 1000 },
+    { name: 'Dec', total: Math.floor(Math.random() * 5000) + 1000 },
+];
+
+export const recentSales = [
+    {
+      id: '1',
+      name: 'Olivia Martin',
+      email: 'olivia.martin@email.com',
+      amount: 1999.00,
+      avatar: getImage('avatar-1'),
+    },
+    {
+      id: '2',
+      name: 'Jackson Lee',
+      email: 'jackson.lee@email.com',
+      amount: 39.00,
+      avatar: getImage('avatar-1'),
+    },
+    {
+      id: '3',
+      name: 'Isabella Nguyen',
+      email: 'isabella.nguyen@email.com',
+      amount: 299.00,
+      avatar: getImage('avatar-1'),
+    },
+    {
+      id: '4',
+      name: 'William Kim',
+      email: 'will@email.com',
+      amount: 99.00,
+      avatar: getImage('avatar-1'),
+    },
+    {
+      id: '5',
+      name: 'Sofia Davis',
+      email: 'sofia.davis@email.com',
+      amount: 39.00,
+      avatar: getImage('avatar-1'),
+    },
+];
+
+export const user = {
+    name: 'Sofia Davis',
+    email: 'sofia.davis@email.com',
+    avatar: getImage('avatar-1'),
+}

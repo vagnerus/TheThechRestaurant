@@ -1,3 +1,70 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hero",
+      "description": "A vibrant spread of delicious food on a rustic table.",
+      "imageUrl": "https://images.unsplash.com/photo-1543339443-d4af28e9a265?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxmb29kJTIwc3ByZWFkfGVufDB8fHx8MTc2NTY5Nzk3NHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "food spread"
+    },
+    {
+      "id": "restaurant-1",
+      "description": "The exterior of a modern but cozy burger joint.",
+      "imageUrl": "https://images.unsplash.com/photo-1695606392809-0da228da6b83?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxidXJnZXIlMjBqb2ludHxlbnwwfHx8fDE3NjU2ODE1MTd8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "burger joint"
+    },
+    {
+      "id": "restaurant-2",
+      "description": "A bright and airy cafe specializing in pizza.",
+      "imageUrl": "https://images.unsplash.com/photo-1744566917536-792e7f28c4c8?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxwaXp6YSUyMGNhZmV8ZW58MHx8fHwxNzY1NzMzMjMzfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "pizza cafe"
+    },
+    {
+      "id": "restaurant-3",
+      "description": "An elegant sushi bar with a minimalist design.",
+      "imageUrl": "https://images.unsplash.com/photo-1470256699805-a29e1b58598a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxzdXNoaSUyMGJhcnxlbnwwfHx8fDE3NjU2ODE1MTd8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "sushi bar"
+    },
+    {
+      "id": "menu-burger",
+      "description": "A juicy gourmet cheeseburger with fries.",
+      "imageUrl": "https://images.unsplash.com/photo-1632898658005-af95f6fa589c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxnb3VybWV0JTIwYnVyZ2VyfGVufDB8fHx8MTc2NTY4NzY2OHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "gourmet burger"
+    },
+    {
+      "id": "menu-pizza",
+      "description": "A classic pepperoni pizza with melted cheese.",
+      "imageUrl": "https://images.unsplash.com/photo-1609795829951-325b91a41471?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxwZXBwZXJvbmklMjBwaXp6YXxlbnwwfHx8fDE3NjU2Mzc2NDV8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "pepperoni pizza"
+    },
+    {
+      "id": "menu-sushi",
+      "description": "A colorful assortment of sushi rolls.",
+      "imageUrl": "https://images.unsplash.com/photo-1683259692515-220679cb1c6a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxzdXNoaSUyMGFzc29ydG1lbnR8ZW58MHx8fHwxNzY1NzAwMDAwfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "sushi assortment"
+    },
+    {
+      "id": "menu-salad",
+      "description": "A fresh garden salad with a light vinaigrette.",
+      "imageUrl": "https://images.unsplash.com/photo-1651352651327-adc2c800bc60?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxnYXJkZW4lMjBzYWxhZHxlbnwwfHx8fDE3NjU3MDA1MDV8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "garden salad"
+    },
+    {
+      "id": "menu-drink",
+      "description": "An iced lemonade in a tall glass.",
+      "imageUrl": "https://images.unsplash.com/photo-1567357771095-695c40e0da98?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxpY2VkJTIwbGVtb25hZGV8ZW58MHx8fHwxNzY1NzMzMjMzfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "iced lemonade"
+    },
+    {
+      "id": "avatar-1",
+      "description": "A friendly-looking person.",
+      "imageUrl": "https://images.unsplash.com/photo-1521119989659-a83eee488004?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxwZXJzb24lMjBwb3J0cmFpdHxlbnwwfHx8fDE3NjU2NzI5MzV8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "person portrait"
+    },
+    {
+      "id": "restaurant-banner",
+      "description": "Interior of a vibrant restaurant.",
+      "imageUrl": "https://images.unsplash.com/photo-1538334421852-687c439c92f4?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8cmVzdGF1cmFudCUyMGludGVyaW9yfGVufDB8fHx8MTc2NTYyNzMzMHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "restaurant interior"
+    }
+  ]
 }
