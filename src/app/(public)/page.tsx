@@ -1,10 +1,74 @@
+'use client';
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, UtensilsCrossed, ShoppingBasket, Bike } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
-import { restaurants } from "@/lib/data";
+import { useCollection, useFirestore, useMemoFirebase } from "@/firebase";
+import { collection, query } from "firebase/firestore";
+import type { Restaurant } from "@/types";
+import { Skeleton } from "@/components/ui/skeleton";
+
+function FeaturedRestaurants() {
+    const firestore = useFirestore();
+    const restaurantsQuery = useMemoFirebase(() => query(collection(firestore, "restaurants")), [firestore]);
+    const { data: restaurants, isLoading } = useCollection<Restaurant>(restaurantsQuery);
+
+    if (isLoading) {
+        return (
+            <div className="mx-auto grid max-w-5xl gap-6 py-12 sm:grid-cols-2 lg:grid-cols-3 lg:max-w-none">
+                {[...Array(3)].map((_, i) => (
+                    <Card key={i}>
+                        <Skeleton className="h-48 w-full" />
+                        <CardContent className="p-4">
+                            <Skeleton className="h-6 w-3/4 mb-2" />
+                            <Skeleton className="h-4 w-1/2 mb-4" />
+                            <Skeleton className="h-10 w-full" />
+                        </CardContent>
+                    </Card>
+                ))}
+            </div>
+        )
+    }
+
+    return (
+        <div className="mx-auto grid max-w-5xl gap-6 py-12 sm:grid-cols-2 lg:grid-cols-3 lg:max-w-none">
+          {restaurants?.map(restaurant => {
+            const restaurantImage = PlaceHolderImages.find(p => p.imageHint.includes(restaurant.cuisine.toLowerCase()));
+            const rating = (Math.random() * (5 - 4) + 4).toFixed(1);
+
+            return (
+            <Card key={restaurant.id} className="overflow-hidden transition-all hover:shadow-lg hover:-translate-y-1">
+              <Link href={`/restaurants/${restaurant.id}`}>
+                <CardHeader className="p-0">
+                  {restaurantImage && (
+                     <Image
+                        src={restaurantImage.imageUrl}
+                        alt={restaurant.name}
+                        width={400}
+                        height={300}
+                        className="w-full h-48 object-cover"
+                        data-ai-hint={restaurantImage.imageHint}
+                     />
+                  )}
+                </CardHeader>
+                <CardContent className="p-4">
+                  <CardTitle className="text-xl font-bold">{restaurant.name}</CardTitle>
+                  <p className="text-sm text-muted-foreground">{restaurant.cuisine}</p>
+                  <div className="mt-2 flex items-center gap-2">
+                    <span className="font-semibold text-primary">{rating} ★</span>
+                    <span className="text-xs text-muted-foreground">(+500 avaliações)</span>
+                  </div>
+                   <Button className="w-full mt-4">Ver Cardápio</Button>
+                </CardContent>
+              </Link>
+            </Card>
+          )})}
+        </div>
+    )
+}
+
 
 export default function HomePage() {
   const heroImage = PlaceHolderImages.find(img => img.id === 'hero');
@@ -81,35 +145,7 @@ export default function HomePage() {
                 </p>
               </div>
             </div>
-            <div className="mx-auto grid max-w-5xl gap-6 py-12 sm:grid-cols-2 lg:grid-cols-3 lg:max-w-none">
-              {restaurants.map(restaurant => (
-                <Card key={restaurant.id} className="overflow-hidden transition-all hover:shadow-lg hover:-translate-y-1">
-                  <Link href={`/restaurants/${restaurant.slug}`}>
-                    <CardHeader className="p-0">
-                      {restaurant.image && (
-                         <Image
-                            src={restaurant.image.imageUrl}
-                            alt={restaurant.image.description}
-                            width={400}
-                            height={300}
-                            className="w-full h-48 object-cover"
-                            data-ai-hint={restaurant.image.imageHint}
-                         />
-                      )}
-                    </CardHeader>
-                    <CardContent className="p-4">
-                      <CardTitle className="text-xl font-bold">{restaurant.name}</CardTitle>
-                      <p className="text-sm text-muted-foreground">{restaurant.cuisine}</p>
-                      <div className="mt-2 flex items-center gap-2">
-                        <span className="font-semibold text-primary">{restaurant.rating} ★</span>
-                        <span className="text-xs text-muted-foreground">(+500 avaliações)</span>
-                      </div>
-                       <Button className="w-full mt-4">Ver Cardápio</Button>
-                    </CardContent>
-                  </Link>
-                </Card>
-              ))}
-            </div>
+            <FeaturedRestaurants />
           </div>
         </section>
 
