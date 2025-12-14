@@ -61,3 +61,13 @@ export type Report = {
     dateGenerated: string; // Should be Timestamp
     data: string; // Serialized
 }
+
+export type CartItem = {
+    id: string;
+    name: string;
+    price: number;
+    quantity: number;
+    imageUrl?: string;
+    restaurantId: string;
+    restaurantName: string;
+};

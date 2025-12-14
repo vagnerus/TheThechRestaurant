@@ -10,9 +10,13 @@ import { useCollection, useDoc, useFirestore, useMemoFirebase } from "@/firebase
 import { collection, doc, query, where } from "firebase/firestore";
 import type { Restaurant, MenuCategory, MenuItem } from "@/types";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useCart } from "@/context/cart-context";
+import { useToast } from "@/hooks/use-toast";
 
-function MenuTabs({ restaurantId }: { restaurantId: string }) {
+function MenuTabs({ restaurantId, restaurantName }: { restaurantId: string, restaurantName: string }) {
     const firestore = useFirestore();
+    const { toast } = useToast();
+    const { addItem } = useCart();
 
     const categoriesQuery = useMemoFirebase(() => 
         query(collection(firestore, 'restaurants', restaurantId, 'menuCategories')), 
@@ -26,6 +30,21 @@ function MenuTabs({ restaurantId }: { restaurantId: string }) {
     );
     const { data: menuItems, isLoading: isLoadingItems } = useCollection<MenuItem>(menuItemsQuery);
 
+    const handleAddItem = (item: MenuItem) => {
+        addItem({
+            id: item.id,
+            name: item.name,
+            price: item.price,
+            quantity: 1,
+            restaurantId: restaurantId,
+            restaurantName: restaurantName,
+            imageUrl: item.imageUrl
+        });
+        toast({
+            title: `${item.name} adicionado!`,
+            description: "Seu item foi adicionado ao carrinho.",
+        });
+    }
 
     if (isLoadingCategories || isLoadingItems) {
         return (
@@ -67,7 +86,7 @@ function MenuTabs({ restaurantId }: { restaurantId: string }) {
                 <TabsContent key={category.id} value={category.id}>
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-6">
                         {menuItems?.filter(item => item.categoryId === category.id).map(item => {
-                            const itemImage = PlaceHolderImages.find(p => p.id === `menu-${item.name.toLowerCase().replace(' ', '-')}`);
+                            const itemImage = PlaceHolderImages.find(p => p.imageHint.includes(item.name.toLowerCase()));
                             return (
                                 <Card key={item.id} className="flex flex-col">
                                     <CardHeader className="flex-row gap-4 items-start p-4">
@@ -88,7 +107,7 @@ function MenuTabs({ restaurantId }: { restaurantId: string }) {
                                     </CardHeader>
                                     <CardFooter className="flex justify-between items-center p-4 pt-0 mt-auto">
                                         <p className="font-semibold text-lg">{new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(item.price)}</p>
-                                        <Button size="sm">
+                                        <Button size="sm" onClick={() => handleAddItem(item)}>
                                             <Plus className="mr-2 h-4 w-4" /> Adicionar
                                         </Button>
                                     </CardFooter>
@@ -163,12 +182,12 @@ export default function RestaurantPage({ params }: { params: { slug: string } })
         <div className="absolute inset-0 bg-black/50" />
         <div className="relative container h-full flex flex-col justify-end pb-8">
             <h1 className="font-headline text-4xl md:text-6xl font-bold text-white drop-shadow-lg">{restaurant.name}</h1>
-            <p className="text-lg text-white/90 drop-shadow-md">{restaurant.cuisine}</p>
+            <p className="text-lg text-white/90 drop-shadow-md">{restaurant.description}</p>
         </div>
       </section>
 
       <section className="container py-8 md:py-12">
-        <MenuTabs restaurantId={restaurant.id} />
+        <MenuTabs restaurantId={restaurant.id} restaurantName={restaurant.name} />
       </section>
     </div>
   );

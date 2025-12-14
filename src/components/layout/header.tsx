@@ -17,6 +17,8 @@ import { Menu, ShoppingCart, LogOut } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { useUser, useAuth } from "@/firebase";
 import { signOut } from "firebase/auth";
+import { useCart } from "@/context/cart-context";
+import { Badge } from "@/components/ui/badge";
 
 const navLinks = [
   { href: "/", label: "Início" },
@@ -28,6 +30,7 @@ export function Header() {
   const { user, isUserLoading } = useUser();
   const auth = useAuth();
   const router = useRouter();
+  const { cart } = useCart();
 
   const handleSignOut = async () => {
     await signOut(auth);
@@ -38,6 +41,8 @@ export function Header() {
     if (!name) return "";
     return name.split(' ').map(n => n[0]).join('').substring(0, 2);
   }
+
+  const cartItemCount = cart.reduce((acc, item) => acc + item.quantity, 0);
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -60,9 +65,14 @@ export function Header() {
         </div>
 
         <div className="flex items-center gap-4">
-          <Button variant="ghost" size="icon">
-            <ShoppingCart className="h-5 w-5" />
-            <span className="sr-only">Carrinho</span>
+          <Button variant="ghost" size="icon" asChild>
+            <Link href="/cart" className="relative">
+              <ShoppingCart className="h-5 w-5" />
+              {cartItemCount > 0 && (
+                <Badge variant="destructive" className="absolute -top-2 -right-2 h-5 w-5 justify-center p-0">{cartItemCount}</Badge>
+              )}
+              <span className="sr-only">Carrinho</span>
+            </Link>
           </Button>
 
           {isUserLoading ? (
