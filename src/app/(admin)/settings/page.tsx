@@ -2,6 +2,7 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
+import { useRouter } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -16,7 +17,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
-import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
+import { useUser, useFirestore, useCollection, useMemoFirebase, updateDocumentNonBlocking } from "@/firebase";
 import { collection, query, where, doc, updateDoc } from "firebase/firestore";
 import type { Restaurant } from "@/types";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -27,13 +28,14 @@ const formSchema = z.object({
   description: z.string().min(10, "A descrição deve ter pelo menos 10 caracteres."),
   address: z.string().min(5, "O endereço deve ter pelo menos 5 caracteres."),
   phone: z.string().min(10, "O telefone deve ser válido."),
-  email: z.string().email("O e-mail deve ser válido."),
+  businessHours: z.string().min(5, "O horário de funcionamento deve ser informado."),
 });
 
 export default function SettingsPage() {
   const { user, isUserLoading } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
+  const router = useRouter();
 
   const restaurantsQuery = useMemoFirebase(
     () => user ? query(collection(firestore, 'restaurants'), where('ownerId', '==', user.uid)) : null,
@@ -49,7 +51,7 @@ export default function SettingsPage() {
       description: "",
       address: "",
       phone: "",
-      email: "",
+      businessHours: "",
     },
   });
   
@@ -60,7 +62,7 @@ export default function SettingsPage() {
         description: restaurant.description,
         address: restaurant.address,
         phone: restaurant.phone,
-        email: user?.email || '', 
+        businessHours: restaurant.businessHours,
       });
     }
   }, [restaurant, user, form]);
@@ -70,26 +72,14 @@ export default function SettingsPage() {
         toast({ variant: "destructive", title: "Erro", description: "Restaurante não encontrado." });
         return;
     }
-    try {
-        const restaurantRef = doc(firestore, 'restaurants', restaurant.id);
-        await updateDoc(restaurantRef, {
-            name: values.name,
-            description: values.description,
-            address: values.address,
-            phone: values.phone,
-        });
-        toast({
-            title: "Sucesso!",
-            description: "As informações do restaurante foram atualizadas."
-        });
-    } catch (error) {
-        console.error("Erro ao atualizar o restaurante:", error);
-        toast({
-            variant: "destructive",
-            title: "Uh oh! Algo deu errado.",
-            description: "Não foi possível salvar as alterações. Tente novamente.",
-        });
-    }
+    
+    const restaurantRef = doc(firestore, 'restaurants', restaurant.id);
+    updateDocumentNonBlocking(restaurantRef, values);
+    
+    toast({
+        title: "Sucesso!",
+        description: "As informações do restaurante foram atualizadas."
+    });
   }
 
   const isLoading = isUserLoading || isLoadingRestaurants;
@@ -119,12 +109,15 @@ export default function SettingsPage() {
   }
 
    if (!restaurant) {
+       // This case is handled by the layout now, but good to keep as a fallback.
+       // router.push('/welcome'); 
       return (
           <div className="flex-1 space-y-4 p-8 pt-6">
             <h2 className="text-2xl font-bold">Nenhum restaurante encontrado.</h2>
             <p className="text-muted-foreground">
-                Parece que você ainda não cadastrou um restaurante.
+                Complete o cadastro do seu restaurante para acessar as configurações.
             </p>
+             <Button onClick={() => router.push('/welcome')}>Cadastrar Restaurante</Button>
           </div>
       )
   }
@@ -172,20 +165,20 @@ export default function SettingsPage() {
                   </FormItem>
                 )}
               />
-              <FormField
-                control={form.control}
-                name="address"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Endereço</FormLabel>
-                    <FormControl>
-                      <Input {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                 <FormField
+                    control={form.control}
+                    name="address"
+                    render={({ field }) => (
+                    <FormItem>
+                        <FormLabel>Endereço</FormLabel>
+                         <FormControl>
+                            <Input {...field} />
+                        </FormControl>
+                        <FormMessage />
+                    </FormItem>
+                    )}
+                />
                  <FormField
                     control={form.control}
                     name="phone"
@@ -199,20 +192,20 @@ export default function SettingsPage() {
                     </FormItem>
                     )}
                 />
-                  <FormField
+               </div>
+                <FormField
                     control={form.control}
-                    name="email"
+                    name="businessHours"
                     render={({ field }) => (
                     <FormItem>
-                        <FormLabel>E-mail de Contato</FormLabel>
+                        <FormLabel>Horário de Funcionamento</FormLabel>
                          <FormControl>
-                            <Input type="email" {...field} />
+                            <Input placeholder="Ex: Seg-Sex 9h-22h, Sab-Dom 11h-23h" {...field} />
                         </FormControl>
                         <FormMessage />
                     </FormItem>
                     )}
                 />
-               </div>
               <Button type="submit">Salvar Alterações</Button>
             </form>
           </Form>

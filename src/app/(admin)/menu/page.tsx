@@ -132,13 +132,13 @@ export default function MenuPage() {
   const restaurant = restaurants?.[0];
 
   const categoriesQuery = useMemoFirebase(
-    () => restaurant ? query(collection(firestore, 'restaurants', restaurant.id, 'menuCategories')) : null,
+    () => restaurant ? collection(firestore, 'restaurants', restaurant.id, 'menuCategories') : null,
     [firestore, restaurant]
   );
   const { data: categories, isLoading: isLoadingCategories } = useCollection<MenuCategory>(categoriesQuery);
 
   const itemsQuery = useMemoFirebase(
-    () => restaurant ? query(collection(firestore, 'restaurants', restaurant.id, 'menuItems')) : null,
+    () => restaurant ? collection(firestore, 'restaurants', restaurant.id, 'menuItems') : null,
     [firestore, restaurant]
   );
   const { data: menuItems, isLoading: isLoadingItems } = useCollection<MenuItem>(itemsQuery);
@@ -174,7 +174,7 @@ export default function MenuPage() {
           <div className="flex-1 space-y-4 p-8 pt-6">
             <h2 className="text-2xl font-bold">Nenhum restaurante encontrado.</h2>
             <p className="text-muted-foreground">
-                Parece que você ainda não cadastrou um restaurante.
+                Cadastre seu restaurante para começar a gerenciar seu cardápio.
             </p>
           </div>
       )
@@ -182,11 +182,16 @@ export default function MenuPage() {
   
   if (!categories || categories.length === 0) {
      return (
-          <div className="flex-1 space-y-4 p-8 pt-6">
-            <h2 className="text-2xl font-bold">Nenhuma categoria encontrada.</h2>
-            <p className="text-muted-foreground">
-                Adicione categorias ao seu cardápio para começar.
-            </p>
+          <div className="flex flex-1 items-center justify-center rounded-lg border border-dashed shadow-sm p-8 text-center">
+            <div className="flex flex-col items-center gap-2">
+                <h2 className="text-2xl font-bold">Nenhuma categoria encontrada.</h2>
+                <p className="text-muted-foreground">
+                    Adicione categorias ao seu cardápio para começar.
+                </p>
+                 <Button className="mt-4">
+                    <PlusCircle className="mr-2 h-4 w-4" /> Adicionar Categoria
+                </Button>
+            </div>
           </div>
       )
   }
@@ -201,6 +206,9 @@ export default function MenuPage() {
           </p>
         </div>
         <div className="flex items-center space-x-2">
+           <Button variant="outline">
+            <PlusCircle className="mr-2 h-4 w-4" /> Adicionar Categoria
+          </Button>
           <Button>
             <PlusCircle className="mr-2 h-4 w-4" /> Adicionar Item
           </Button>
