@@ -1,0 +1,201 @@
+/**
+ * Core Philosophy: This ruleset secures the "GourmetGo" food delivery application.
+ * It establishes a clear separation of permissions between customers and restaurant
+ * owners. The model makes restaurant and menu data publicly browsable to all users,
+ * fostering discoverability, while write operations are strictly controlled by the
+ * designated restaurant owner. Customer data (profiles, orders) is private, and
+ * order documents are treated as shared resources, accessible only to the customer
+ * who placed the order and the owner of the restaurant fulfilling it.
+ *
+ * Data Structure:
+ * - /users/{userId}: Private user profile data, accessible only by the owner.
+ * - /restaurants/{restaurantId}: Public restaurant data. Contains a denormalized
+ *   `ownerId` field to grant write access without extra lookups.
+ * - /restaurants/{restaurantId}/...: Subcollections for menus and reports. Menu
+ *   data is public, while reports are private to the restaurant owner.
+ * - /orders/{orderId}: A top-level collection for orders, which are shared between
+ *   a customer and a restaurant. Contains `customerId` and `restaurantId` fields
+ *   for authorization checks.
+ *
+ * Key Security Decisions:
+ * - Public Read, Private Write for Restaurants: Anyone can read restaurant and menu
+ *   data, but only the owner can create, update, or delete them. This is achieved
+ *   by making reads public (`if true;`) and locking writes behind an `ownerId` check.
+ * - Strict User Privacy: A user's profile in `/users/{userId}` is strictly
+ *   confined to that user. Listing all users is disabled.
+ * - Shared Order Access: Order documents can be read by either the customer
+ *   (`customerId`) or the relevant restaurant owner (`restaurantId`), but not by
+ *   the public. Listing all orders is disallowed to prevent data leakage.
+ * - Immutability of Ownership: Critical linking fields like `ownerId`, `customerId`,
+ *   and `restaurantId` are enforced as immutable on update to prevent resources
+ *   from being illicitly reassigned.
+ *
+ * Denormalization for Authorization:
+ * - The `restaurants` collection contains an `ownerId` field. This allows rules to
+ *   authorize writes directly on the document without performing a slow and costly
+ *   `get()` to another collection.
+ * - The `orders` collection contains both `customerId` and `restaurantId`. This
+ *   denormalization is essential for securing the document, allowing rules to check
+ *   if the requesting user is either the customer or the restaurant owner.
+ *
+ * Structural Segregation:
+ * - Private restaurant data (e.g., sales reports) is stored in a separate subcollection
+ *   `/restaurants/{restaurantId}/reports`, while public data (menus) is in other
+ *   subcollections. This segregation allows for simple, performant rules that make
+ *   the entire `/reports` path private while keeping the `/menu...` paths public.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // -------------------------------------------------------------------------
+    // Helper Functions
+    // -------------------------------------------------------------------------
+
+    /**
+     * Returns true if the user is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * Returns true if the user's UID matches the provided document ID.
+     */
+    function isOwner(userId) {
+      return request.auth.uid == userId;
+    }
+
+    /**
+     * Returns true if the document being operated on already exists.
+     * Crucial for protecting against writes on non-existent paths.
+     */
+    function isExistingDoc() {
+      return resource != null;
+    }
+
+    /**
+     * Returns true if the user is the owner of the specified restaurant.
+     * This function performs one `get` operation.
+     */
+    function isRestaurantOwner(restaurantId) {
+      let restaurantDoc = get(/databases/$(database)/documents/restaurants/$(restaurantId));
+      return isSignedIn() && restaurantDoc.data.ownerId == request.auth.uid;
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection Rules
+    // -------------------------------------------------------------------------
+
+    /**
+     * @description Controls access to a user's private profile document.
+     * @path /users/{userId}
+     * @allow (create) A new user creating their own profile document: `auth.uid == 'user_abc'`, `create /users/user_abc`.
+     * @deny (update) A user trying to edit another user's profile: `auth.uid == 'user_123'`, `update /users/user_abc`.
+     * @principle Restricts access to a user's own data tree.
+     */
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      allow update: if isOwner(userId) && isExistingDoc() && request.resource.data.id == resource.data.id;
+      allow delete: if isOwner(userId) && isExistingDoc();
+    }
+
+    /**
+     * @description Controls access to restaurant documents. Restaurants are publicly readable
+     * but can only be modified by their designated owner.
+     * @path /restaurants/{restaurantId}
+     * @allow (get) Any user, signed in or not, reading a restaurant's details: `get /restaurants/rest_123`.
+     * @deny (update) A user trying to modify a restaurant they do not own: `auth.uid == 'user_456'`, `update /restaurants/rest_123` (where owner is 'user_abc').
+     * @principle Enforces public read access with strict document ownership for writes.
+     */
+    match /restaurants/{restaurantId} {
+      allow get: if true;
+      allow list: if true;
+      allow create: if isSignedIn() && request.resource.data.ownerId == request.auth.uid;
+      allow update: if isExistingDoc() && isOwner(resource.data.ownerId) && request.resource.data.ownerId == resource.data.ownerId;
+      allow delete: if isExistingDoc() && isOwner(resource.data.ownerId);
+
+      /**
+       * @description Controls access to restaurant menu categories. Publicly readable,
+       * but writable only by the parent restaurant's owner.
+       * @path /restaurants/{restaurantId}/menuCategories/{menuCategoryId}
+       * @allow (create) The restaurant owner adding a new category: `auth.uid == 'owner_abc'`, `create /restaurants/rest_123/menuCategories/cat_456`.
+       * @deny (delete) A random user trying to delete a category: `auth.uid == 'user_789'`, `delete /restaurants/rest_123/menuCategories/cat_456`.
+       * @principle Inherits ownership from the parent document for write control.
+       */
+      match /menuCategories/{menuCategoryId} {
+        allow get: if true;
+        allow list: if true;
+        allow create: if isRestaurantOwner(restaurantId) && request.resource.data.restaurantId == restaurantId;
+        allow update: if isExistingDoc() && isRestaurantOwner(restaurantId) && request.resource.data.restaurantId == resource.data.restaurantId;
+        allow delete: if isExistingDoc() && isRestaurantOwner(restaurantId);
+
+        /**
+         * @description Controls access to menu items. Publicly readable, but
+         * writable only by the restaurant's owner.
+         * @path /restaurants/{restaurantId}/menuCategories/{menuCategoryId}/menuItems/{menuItemId}
+         * @allow (get) Any user viewing a menu item: `get /restaurants/rest_123/menuCategories/cat_456/menuItems/item_789`.
+         * @deny (update) The owner of a different restaurant trying to change an item's price.
+         * @principle Inherits ownership from the grandparent document for write control.
+         */
+        match /menuItems/{menuItemId} {
+          allow get: if true;
+          allow list: if true;
+          allow create: if isRestaurantOwner(restaurantId) && request.resource.data.categoryId == menuCategoryId;
+          allow update: if isExistingDoc() && isRestaurantOwner(restaurantId) && request.resource.data.categoryId == resource.data.categoryId;
+          allow delete: if isExistingDoc() && isRestaurantOwner(restaurantId);
+        }
+      }
+
+      /**
+       * @description Controls access to private restaurant reports. Only the restaurant
+       * owner can read or write reports.
+       * @path /restaurants/{restaurantId}/reports/{reportId}
+       * @allow (get) The restaurant owner reading a sales report: `auth.uid == 'owner_abc'`, `get /restaurants/rest_123/reports/report_xyz`.
+       * @deny (list) A customer trying to list all reports for a restaurant.
+       * @principle Enforces strict ownership on a private subcollection.
+       */
+      match /reports/{reportId} {
+        allow get: if isRestaurantOwner(restaurantId);
+        allow list: if isRestaurantOwner(restaurantId);
+        allow create: if isRestaurantOwner(restaurantId) && request.resource.data.restaurantId == restaurantId;
+        allow update: if isExistingDoc() && isRestaurantOwner(restaurantId) && request.resource.data.restaurantId == resource.data.restaurantId;
+        allow delete: if isExistingDoc() && isRestaurantOwner(restaurantId);
+      }
+    }
+
+    /**
+     * @description Controls access to orders. An order is a shared document accessible only by
+     * the customer who placed it and the owner of the restaurant it was placed at.
+     * @path /orders/{orderId}
+     * @allow (get) A customer viewing their own order: `auth.uid == 'customer_abc'`, `get /orders/order_123` (where `customerId` is 'customer_abc').
+     * @deny (get) A random user trying to view someone else's order.
+     * @deny (list) Any user trying to list all orders in the collection to prevent data leakage. Secure queries must be used on the client.
+     * @principle Secures a shared resource by checking multiple ownership fields (`customerId`, `restaurantId`).
+     */
+    match /orders/{orderId} {
+      allow get: if isSignedIn() && (isOwner(resource.data.customerId) || isRestaurantOwner(resource.data.restaurantId));
+      allow list: if false;
+      allow create: if isSignedIn() && request.resource.data.customerId == request.auth.uid;
+      allow update: if isExistingDoc() && isRestaurantOwner(resource.data.restaurantId) && request.resource.data.customerId == resource.data.customerId && request.resource.data.restaurantId == resource.data.restaurantId;
+      allow delete: if false;
+
+      /**
+       * @description Controls access to the items within an order. Access is inherited from the parent order.
+       * @path /orders/{orderId}/orderItems/{orderItemId}
+       * @allow (list) The restaurant owner listing items for an order they are fulfilling.
+       * @deny (create) Any user trying to add items to an order they don't have access to.
+       * @principle Inherits complex shared ownership from the parent document.
+       */
+      match /orderItems/{orderItemId} {
+        allow get: if get(/databases/$(database)/documents/orders/$(orderId)).data.customerId == request.auth.uid || isRestaurantOwner(get(/databases/$(database)/documents/orders/$(orderId)).data.restaurantId);
+        allow list: if get(/databases/$(database)/documents/orders/$(orderId)).data.customerId == request.auth.uid || isRestaurantOwner(get(/databases/$(database)/documents/orders/$(orderId)).data.restaurantId);
+        allow create: if get(/databases/$(database)/documents/orders/$(orderId)).data.customerId == request.auth.uid && request.resource.data.orderId == orderId;
+        allow update: if false;
+        allow delete: if false;
+      }
+    }
+  }
+}

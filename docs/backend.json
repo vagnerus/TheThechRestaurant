@@ -1,0 +1,424 @@
+{
+  "entities": {
+    "Restaurant": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Restaurant",
+      "type": "object",
+      "description": "Represents a restaurant that uses the GourmetGo platform.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the restaurant entity."
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "Reference to the User who owns the restaurant. (Relationship: User 1:N Restaurant)"
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the restaurant."
+        },
+        "description": {
+          "type": "string",
+          "description": "Description of the restaurant and its cuisine."
+        },
+        "address": {
+          "type": "string",
+          "description": "Physical address of the restaurant."
+        },
+        "phone": {
+          "type": "string",
+          "description": "Phone number of the restaurant."
+        },
+        "businessHours": {
+          "type": "string",
+          "description": "Operating hours of the restaurant."
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "URL of the restaurant's image.",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "name",
+        "description",
+        "address",
+        "phone",
+        "businessHours"
+      ]
+    },
+    "MenuCategory": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "MenuCategory",
+      "type": "object",
+      "description": "Represents a category of items on a restaurant's menu.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the menu category entity."
+        },
+        "restaurantId": {
+          "type": "string",
+          "description": "Reference to the Restaurant this category belongs to. (Relationship: Restaurant 1:N MenuCategory)"
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the menu category."
+        },
+        "description": {
+          "type": "string",
+          "description": "Description of the menu category."
+        }
+      },
+      "required": [
+        "id",
+        "restaurantId",
+        "name"
+      ]
+    },
+    "MenuItem": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "MenuItem",
+      "type": "object",
+      "description": "Represents an item on a restaurant's menu.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the menu item entity."
+        },
+        "categoryId": {
+          "type": "string",
+          "description": "Reference to the MenuCategory this item belongs to. (Relationship: MenuCategory 1:N MenuItem)"
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the menu item."
+        },
+        "description": {
+          "type": "string",
+          "description": "Description of the menu item."
+        },
+        "price": {
+          "type": "number",
+          "description": "Price of the menu item."
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "URL of the menu item's image.",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "id",
+        "categoryId",
+        "name",
+        "price"
+      ]
+    },
+    "Order": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Order",
+      "type": "object",
+      "description": "Represents an order placed by a customer.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the order entity."
+        },
+        "customerId": {
+          "type": "string",
+          "description": "Reference to the User who placed the order. (Relationship: User 1:N Order)"
+        },
+        "restaurantId": {
+          "type": "string",
+          "description": "Reference to the Restaurant the order was placed at. (Relationship: Restaurant 1:N Order)"
+        },
+        "orderDate": {
+          "type": "string",
+          "description": "Date and time when the order was placed.",
+          "format": "date-time"
+        },
+        "status": {
+          "type": "string",
+          "description": "Current status of the order (e.g., pending, confirmed, preparing, out for delivery, delivered)."
+        },
+        "totalAmount": {
+          "type": "number",
+          "description": "Total amount of the order."
+        },
+        "paymentMethod": {
+          "type": "string",
+          "description": "Payment method used for the order (e.g., credit card, cash, digital wallet)."
+        }
+      },
+      "required": [
+        "id",
+        "customerId",
+        "restaurantId",
+        "orderDate",
+        "status",
+        "totalAmount"
+      ]
+    },
+    "OrderItem": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "OrderItem",
+      "type": "object",
+      "description": "Represents an item within an order.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the order item entity."
+        },
+        "orderId": {
+          "type": "string",
+          "description": "Reference to the Order this item belongs to. (Relationship: Order 1:N OrderItem)"
+        },
+        "menuItemId": {
+          "type": "string",
+          "description": "Reference to the MenuItem ordered. (Relationship: MenuItem 1:N OrderItem)"
+        },
+        "quantity": {
+          "type": "number",
+          "description": "Quantity of the menu item ordered."
+        },
+        "itemPrice": {
+          "type": "number",
+          "description": "Price of the item at the time of the order."
+        }
+      },
+      "required": [
+        "id",
+        "orderId",
+        "menuItemId",
+        "quantity",
+        "itemPrice"
+      ]
+    },
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user of the GourmetGo platform.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user entity."
+        },
+        "firstName": {
+          "type": "string",
+          "description": "First name of the user."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "Last name of the user."
+        },
+        "email": {
+          "type": "string",
+          "description": "Email address of the user.",
+          "format": "email"
+        },
+        "phone": {
+          "type": "string",
+          "description": "Phone number of the user."
+        },
+        "address": {
+          "type": "string",
+          "description": "Address of the user."
+        },
+        "userType": {
+          "type": "string",
+          "description": "Type of user (e.g., customer, restaurant owner, admin)."
+        }
+      },
+      "required": [
+        "id",
+        "firstName",
+        "lastName",
+        "email"
+      ]
+    },
+    "Report": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Report",
+      "type": "object",
+      "description": "Represents a report generated for a restaurant.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the report."
+        },
+        "restaurantId": {
+          "type": "string",
+          "description": "Reference to the Restaurant the report is for. (Relationship: Restaurant 1:N Report)"
+        },
+        "reportType": {
+          "type": "string",
+          "description": "Type of report (e.g., sales report, customer report)."
+        },
+        "dateGenerated": {
+          "type": "string",
+          "description": "Date when the report was generated.",
+          "format": "date-time"
+        },
+        "data": {
+          "type": "string",
+          "description": "Serialized report data (e.g., JSON, CSV)."
+        }
+      },
+      "required": [
+        "id",
+        "restaurantId",
+        "reportType",
+        "dateGenerated",
+        "data"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profile information. Path-based ownership ensures only the user can access their own data.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/restaurants/{restaurantId}",
+        "definition": {
+          "entityName": "Restaurant",
+          "schema": {
+            "$ref": "#/backend/entities/Restaurant"
+          },
+          "description": "Stores restaurant information. Includes 'ownerId' for authorization independence, allowing direct validation of restaurant ownership in rules.",
+          "params": [
+            {
+              "name": "restaurantId",
+              "description": "The unique identifier for the restaurant."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/restaurants/{restaurantId}/menuCategories/{menuCategoryId}",
+        "definition": {
+          "entityName": "MenuCategory",
+          "schema": {
+            "$ref": "#/backend/entities/MenuCategory"
+          },
+          "description": "Stores menu categories for a specific restaurant. Path-based ownership ensures only the restaurant owner can manage categories.",
+          "params": [
+            {
+              "name": "restaurantId",
+              "description": "The unique identifier for the restaurant."
+            },
+            {
+              "name": "menuCategoryId",
+              "description": "The unique identifier for the menu category."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/restaurants/{restaurantId}/menuCategories/{menuCategoryId}/menuItems/{menuItemId}",
+        "definition": {
+          "entityName": "MenuItem",
+          "schema": {
+            "$ref": "#/backend/entities/MenuItem"
+          },
+          "description": "Stores menu items within a specific menu category. Path-based ownership ensures only the restaurant owner can manage menu items.",
+          "params": [
+            {
+              "name": "restaurantId",
+              "description": "The unique identifier for the restaurant."
+            },
+            {
+              "name": "menuCategoryId",
+              "description": "The unique identifier for the menu category."
+            },
+            {
+              "name": "menuItemId",
+              "description": "The unique identifier for the menu item."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/orders/{orderId}",
+        "definition": {
+          "entityName": "Order",
+          "schema": {
+            "$ref": "#/backend/entities/Order"
+          },
+          "description": "Stores order information. Includes 'customerId' and 'restaurantId' to facilitate querying orders by either customer or restaurant, and for security rule definition. No explicit ownership; authorization based on customer/restaurant relationship.",
+          "params": [
+            {
+              "name": "orderId",
+              "description": "The unique identifier for the order."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/orders/{orderId}/orderItems/{orderItemId}",
+        "definition": {
+          "entityName": "OrderItem",
+          "schema": {
+            "$ref": "#/backend/entities/OrderItem"
+          },
+          "description": "Stores items within a specific order.",
+          "params": [
+            {
+              "name": "orderId",
+              "description": "The unique identifier for the order."
+            },
+            {
+              "name": "orderItemId",
+              "description": "The unique identifier for the order item."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/restaurants/{restaurantId}/reports/{reportId}",
+        "definition": {
+          "entityName": "Report",
+          "schema": {
+            "$ref": "#/backend/entities/Report"
+          },
+          "description": "Stores reports generated for a restaurant. Path-based ownership ensures only the restaurant owner can access the reports.",
+          "params": [
+            {
+              "name": "restaurantId",
+              "description": "The unique identifier for the restaurant."
+            },
+            {
+              "name": "reportId",
+              "description": "The unique identifier for the report."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "This Firestore structure prioritizes authorization independence and simplifies security rules for the GourmetGo application. It leverages path-based ownership for user-specific data and denormalization to avoid complex `get()` calls in security rules.\n\n*   **Users Collection:** Stores user profiles.\n*   **Restaurants Collection:** Stores restaurant profiles owned by users, secured by the `ownerId` field.\n*   **Menu Management (Categories/Items):** Nested under restaurants using hierarchical paths to enforce ownership.\n*   **Orders Collection:** Stores customer orders. Since customers and restaurant owners both need to access order data (albeit with different permissions), orders are placed in a top-level collection. Each document includes `customerId` and `restaurantId` for easy querying and security rule definition.\n*   **Reports Collection:** Restaurants have reports, so it is nested under restaurants using hierarchical paths to enforce ownership. \n\n**Authorization Independence:**\n\n*   The structure avoids `get()` calls in security rules by denormalizing authorization information. For example, the `ownerId` in the `restaurants` collection enables direct validation of restaurant ownership without needing to fetch the user document.\n\n**QAPs (Rules are not Filters):**\n\n*   The segregation of data into separate collections based on ownership (e.g., `/users/{userId}/...`, `/restaurants/{restaurantId}/...`) allows for secure `list` operations. Rules can directly filter based on the path, ensuring that users can only access their own data.\n\n    *For collaborative data:* The membership map provides another example of how to achieve QAPs because it enables the application to control what is listed to a user, thus the rules are not required to filter it.\n"
+  }
+}
