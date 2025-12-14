@@ -68,9 +68,12 @@ export function Header() {
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
               <DropdownMenuItem asChild>
+                <Link href="/profile">Meu Perfil</Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
                 <Link href="/dashboard">Painel</Link>
               </DropdownMenuItem>
-              <DropdownMenuItem>Pedidos</DropdownMenuItem>
+              <DropdownMenuItem>Meus Pedidos</DropdownMenuItem>
               <DropdownMenuItem>Configurações</DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem>Sair</DropdownMenuItem>

@@ -84,35 +84,35 @@ export const recentSales = [
       name: 'Jackson Lee',
       email: 'jackson.lee@email.com',
       amount: 39.00,
-      avatar: getImage('avatar-1'),
+      avatar: getImage('avatar-2'),
     },
     {
       id: '3',
       name: 'Isabella Nguyen',
       email: 'isabella.nguyen@email.com',
       amount: 299.00,
-      avatar: getImage('avatar-1'),
+      avatar: getImage('avatar-3'),
     },
     {
       id: '4',
       name: 'William Kim',
       email: 'will@email.com',
       amount: 99.00,
-      avatar: getImage('avatar-1'),
+      avatar: getImage('avatar-4'),
     },
     {
       id: '5',
       name: 'Sofia Davis',
       email: 'sofia.davis@email.com',
       amount: 39.00,
-      avatar: getImage('avatar-1'),
+      avatar: getImage('avatar-5'),
     },
 ];
 
 export const user = {
     name: 'Sofia Davis',
     email: 'sofia.davis@email.com',
-    avatar: getImage('avatar-1'),
+    avatar: getImage('avatar-5'),
 }
 
 export const orders = [
