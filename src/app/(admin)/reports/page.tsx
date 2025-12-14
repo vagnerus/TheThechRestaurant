@@ -1,4 +1,6 @@
-import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
+import { SalesChart } from "@/components/dashboard/sales-chart";
+import { RecentSales } from "@/components/dashboard/recent-sales";
 
 export default function ReportsPage() {
   return (
@@ -10,9 +12,19 @@ export default function ReportsPage() {
             <CardHeader>
                 <CardTitle>Relatórios de Vendas</CardTitle>
                 <CardDescription>
-                    Página em construção. Em breve você poderá visualizar seus relatórios aqui.
+                    Visualize o desempenho de suas vendas.
                 </CardDescription>
             </CardHeader>
+            <CardContent className="space-y-4">
+                 <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
+                    <div className="lg:col-span-4">
+                        <SalesChart />
+                    </div>
+                    <div className="lg:col-span-3">
+                        <RecentSales />
+                    </div>
+                </div>
+            </CardContent>
         </Card>
     </div>
   );
