@@ -1,6 +1,6 @@
 "use client";
 
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import {
   Sidebar,
@@ -25,11 +25,25 @@ import {
 } from "lucide-react";
 
 import { Logo } from "@/components/logo";
-import { user } from "@/lib/data";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { useUser, useAuth } from "@/firebase";
+import { signOut } from "firebase/auth";
 
 export function SidebarNav() {
   const pathname = usePathname();
+  const router = useRouter();
+  const { user, isUserLoading } = useUser();
+  const auth = useAuth();
+
+  const handleSignOut = async () => {
+    await signOut(auth);
+    router.push('/');
+  };
+  
+  const getInitials = (name?: string | null) => {
+    if (!name) return "";
+    return name.split(' ').map(n => n[0]).join('').substring(0, 2);
+  }
 
   const navItems = [
     { href: "/dashboard", icon: LayoutDashboard, label: "Painel" },
@@ -44,6 +58,22 @@ export function SidebarNav() {
     { href: "/support", icon: LifeBuoy, label: "Suporte" },
     { href: "/contact", icon: Contact, label: "Contato" },
   ];
+
+  if (isUserLoading) {
+    return (
+        <Sidebar>
+            <SidebarHeader>
+                 <div className="flex items-center gap-2">
+                    <Logo />
+                    <SidebarTrigger className="ml-auto" />
+                </div>
+            </SidebarHeader>
+            <SidebarContent>
+                {/* Skeleton loader */}
+            </SidebarContent>
+      </Sidebar>
+    )
+  }
 
   return (
     <Sidebar>
@@ -90,14 +120,14 @@ export function SidebarNav() {
           <SidebarMenuItem>
             <div className="flex items-center gap-3 p-2">
                 <Avatar className="h-10 w-10">
-                    {user.avatar?.imageUrl && <AvatarImage src={user.avatar.imageUrl} alt={user.name} />}
-                    <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
+                    {user?.photoURL && <AvatarImage src={user.photoURL} alt={user.displayName || ""} />}
+                    <AvatarFallback>{getInitials(user?.displayName)}</AvatarFallback>
                 </Avatar>
                 <div className="flex flex-col overflow-hidden">
-                    <span className="font-medium truncate">{user.name}</span>
-                    <span className="text-xs text-sidebar-foreground/70 truncate">{user.email}</span>
+                    <span className="font-medium truncate">{user?.displayName}</span>
+                    <span className="text-xs text-sidebar-foreground/70 truncate">{user?.email}</span>
                 </div>
-                <SidebarMenuButton tooltip="Sair" className="ml-auto !w-8 !h-8">
+                <SidebarMenuButton tooltip="Sair" className="ml-auto !w-8 !h-8" onClick={handleSignOut}>
                   <LogOut />
                 </SidebarMenuButton>
             </div>

@@ -18,10 +18,61 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { orders, user } from "@/lib/data";
+import { orders } from "@/lib/data"; // Keep using mock orders for now
+import { useUser } from "@/firebase";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function ProfilePage() {
-  const userOrders = orders; // Simplified for now
+  const { user, isUserLoading } = useUser();
+  const userOrders = orders; // Simplified for now, will connect to Firestore later
+
+  const getInitials = (name?: string | null) => {
+    if (!name) return "";
+    return name.split(' ').map(n => n[0]).join('').substring(0, 2);
+  }
+
+  if (isUserLoading) {
+    return (
+        <div className="container py-8 md:py-12">
+            <Skeleton className="h-10 w-1/4 mb-2" />
+            <Skeleton className="h-6 w-1/2 mb-8" />
+             <div className="grid gap-8 md:grid-cols-3">
+                <div className="md:col-span-1">
+                    <Card>
+                        <CardHeader className="items-center">
+                           <Skeleton className="h-24 w-24 rounded-full" />
+                        </CardHeader>
+                        <CardContent className="text-center space-y-2">
+                            <Skeleton className="h-6 w-3/4 mx-auto" />
+                            <Skeleton className="h-4 w-full mx-auto" />
+                            <Skeleton className="h-10 w-24 mx-auto mt-4" />
+                        </CardContent>
+                    </Card>
+                </div>
+                <div className="md:col-span-2">
+                    <Card>
+                        <CardHeader>
+                            <Skeleton className="h-6 w-1/2" />
+                            <Skeleton className="h-4 w-3/4" />
+                        </CardHeader>
+                        <CardContent>
+                             <Skeleton className="h-40 w-full" />
+                        </CardContent>
+                    </Card>
+                </div>
+            </div>
+        </div>
+    )
+  }
+
+  if (!user) {
+    return (
+        <div className="container py-8 md:py-12 text-center">
+            <h1 className="text-2xl font-bold">Acesso Negado</h1>
+            <p className="text-muted-foreground">Você precisa estar logado para ver seu perfil.</p>
+        </div>
+    )
+  }
 
   return (
     <div className="container py-8 md:py-12">
@@ -39,14 +90,14 @@ export default function ProfilePage() {
           <Card>
             <CardHeader className="items-center">
               <Avatar className="h-24 w-24">
-                {user.avatar?.imageUrl && (
-                  <AvatarImage src={user.avatar.imageUrl} alt={user.name} />
+                {user.photoURL && (
+                  <AvatarImage src={user.photoURL} alt={user.displayName || ""} />
                 )}
-                <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
+                <AvatarFallback>{getInitials(user.displayName)}</AvatarFallback>
               </Avatar>
             </CardHeader>
             <CardContent className="text-center">
-              <CardTitle>{user.name}</CardTitle>
+              <CardTitle>{user.displayName}</CardTitle>
               <CardDescription>{user.email}</CardDescription>
               <Button variant="outline" className="mt-4">
                 Editar Perfil

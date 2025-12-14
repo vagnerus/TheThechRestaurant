@@ -3,6 +3,7 @@ import { PlaceHolderImages } from './placeholder-images';
 
 const getImage = (id: string): ImagePlaceholder | undefined => PlaceHolderImages.find(img => img.id === id);
 
+// This data is now for demonstration purposes and will be replaced by Firestore data.
 export const restaurants = [
   {
     id: '1',
@@ -109,6 +110,7 @@ export const recentSales = [
     },
 ];
 
+// This user object is now for demonstration purposes and will be replaced by the authenticated user.
 export const user = {
     name: 'Sofia Davis',
     email: 'sofia.davis@email.com',
