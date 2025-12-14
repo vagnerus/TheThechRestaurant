@@ -132,19 +132,22 @@ export default function MenuPage() {
   const restaurant = restaurants?.[0];
 
   const categoriesQuery = useMemoFirebase(
-    () => restaurant ? collection(firestore, 'restaurants', restaurant.id, 'menuCategories') : null,
+    () => restaurant ? query(collection(firestore, 'restaurants', restaurant.id, 'menuCategories')) : null,
     [firestore, restaurant]
   );
   const { data: categories, isLoading: isLoadingCategories } = useCollection<MenuCategory>(categoriesQuery);
 
-  const itemsQuery = useMemoFirebase(
-    () => restaurant ? collection(firestore, 'restaurants', restaurant.id, 'menuItems') : null,
-    [firestore, restaurant]
-  );
-  const { data: menuItems, isLoading: isLoadingItems } = useCollection<MenuItem>(itemsQuery);
+  const allItemsQuery = useMemoFirebase(() => {
+    if (!restaurant || !categories || categories.length === 0) return null;
+    // A query 'in' is limited to 30 elements. If there are more categories, this will need a different approach.
+    const categoryIds = categories.map(c => c.id);
+    return query(collection(firestore, 'restaurants', restaurant.id, 'menuItems'), where('categoryId', 'in', categoryIds));
+}, [firestore, restaurant, categories]);
+
+  const { data: menuItems, isLoading: isLoadingItems } = useCollection<MenuItem>(allItemsQuery);
 
   const isLoading = isUserLoading || isLoadingRestaurants || isLoadingCategories || isLoadingItems;
-
+  
   if (isLoading) {
     return (
         <div className="flex-1 space-y-4 p-8 pt-6">
