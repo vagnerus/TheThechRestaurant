@@ -18,20 +18,29 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { orders } from "@/lib/data"; // Keep using mock orders for now
-import { useUser } from "@/firebase";
+import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
+import { collection, query, where } from "firebase/firestore";
+import type { Order } from "@/types";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export default function ProfilePage() {
   const { user, isUserLoading } = useUser();
-  const userOrders = orders; // Simplified for now, will connect to Firestore later
+  const firestore = useFirestore();
+
+  const ordersQuery = useMemoFirebase(
+    () => user ? query(collection(firestore, 'orders'), where('customerId', '==', user.uid)) : null,
+    [firestore, user]
+  );
+  const { data: userOrders, isLoading: isLoadingOrders } = useCollection<Order>(ordersQuery);
+
+  const isLoading = isUserLoading || isLoadingOrders;
 
   const getInitials = (name?: string | null) => {
     if (!name) return "";
     return name.split(' ').map(n => n[0]).join('').substring(0, 2);
   }
 
-  if (isUserLoading) {
+  if (isLoading) {
     return (
         <div className="container py-8 md:py-12">
             <Skeleton className="h-10 w-1/4 mb-2" />
@@ -124,33 +133,41 @@ export default function ProfilePage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {userOrders.map((order) => (
-                    <TableRow key={order.id}>
-                      <TableCell className="font-medium">{order.id}</TableCell>
-                      <TableCell>
-                        {new Date(order.date).toLocaleDateString("pt-BR")}
-                      </TableCell>
-                      <TableCell>
-                        <Badge
-                          variant={
-                            order.status === "Entregue"
-                              ? "default"
-                              : order.status === "Cancelado"
-                                ? "destructive"
-                                : "secondary"
-                          }
-                        >
-                          {order.status}
-                        </Badge>
-                      </TableCell>
-                      <TableCell className="text-right">
-                        {new Intl.NumberFormat("pt-BR", {
-                          style: "currency",
-                          currency: "BRL",
-                        }).format(order.total)}
+                  {userOrders && userOrders.length > 0 ? (
+                    userOrders.map((order) => (
+                      <TableRow key={order.id}>
+                        <TableCell className="font-medium">#{order.id.substring(0, 7)}</TableCell>
+                        <TableCell>
+                          {new Date(order.orderDate).toLocaleDateString("pt-BR")}
+                        </TableCell>
+                        <TableCell>
+                          <Badge
+                            variant={
+                              order.status === "Entregue"
+                                ? "default"
+                                : order.status === "Cancelado"
+                                  ? "destructive"
+                                  : "secondary"
+                            }
+                          >
+                            {order.status}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="text-right">
+                          {new Intl.NumberFormat("pt-BR", {
+                            style: "currency",
+                            currency: "BRL",
+                          }).format(order.totalAmount)}
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  ) : (
+                    <TableRow>
+                      <TableCell colSpan={4} className="h-24 text-center">
+                        Você ainda não fez nenhum pedido.
                       </TableCell>
                     </TableRow>
-                  ))}
+                  )}
                 </TableBody>
               </Table>
             </CardContent>
