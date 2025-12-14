@@ -121,8 +121,9 @@ function MenuTabs({ restaurantId, restaurantName }: { restaurantId: string, rest
     )
 }
 
-export default function RestaurantPage({ params }: { params: { slug: string } }) {
-  const firestore = useFirestore();
+export default function RestaurantPage(props: any) {
+    const { params } = props as { params: { slug: string } };
+    const firestore = useFirestore();
   const restaurantRef = useMemoFirebase(() => doc(firestore, 'restaurants', params.slug), [firestore, params.slug]);
   const { data: restaurant, isLoading } = useDoc<Restaurant>(restaurantRef);
 
